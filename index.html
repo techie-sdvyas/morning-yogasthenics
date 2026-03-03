@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>30-Min Yogasthenics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Yogasthenics%22,%22short_name%22:%22Yoga30%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22#065f46%22,%22theme_color%22:%22#065f46%22}">
+    <style>
+        .progress-ring__circle { 
+            transition: stroke-dashoffset 1s linear; 
+            transform: rotate(-90deg); 
+            transform-origin: 50% 50%; 
+        }
+        body { touch-action: manipulation; }
+    </style>
+</head>
+<body class="bg-slate-900 font-sans min-h-screen flex flex-col text-slate-100">
+
+    <header class="bg-emerald-800 p-4 shadow-lg flex justify-between items-center border-b border-emerald-700">
+        <div>
+            <h1 class="text-lg font-bold tracking-tight text-emerald-50">30-MIN FLOW</h1>
+            <p id="phase-name" class="text-xs uppercase tracking-widest text-emerald-300">Phase: Foundation</p>
+        </div>
+        <div id="total-clock" class="text-sm font-mono bg-emerald-950 px-3 py-1 rounded-full border border-emerald-600">30:00</div>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center justify-center p-4">
+        
+        <div id="exercise-card" class="bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 text-center border border-slate-700">
+            <h3 id="ex-name" class="text-2xl font-bold text-white mb-4">Child's Pose</h3>
+            
+            <div id="img-container" class="w-full h-56 bg-slate-900 rounded-2xl mb-6 overflow-hidden flex items-center justify-center border border-slate-700">
+                </div>
+
+            <div class="relative flex items-center justify-center mb-6">
+                <svg class="w-40 h-40">
+                    <circle class="text-slate-700 stroke-current" stroke-width="6" fill="transparent" r="75" cx="80" cy="80"/>
+                    <circle id="progress-bar" class="text-emerald-500 stroke-current progress-ring__circle" stroke-width="6" stroke-linecap="round" fill="transparent" r="75" cx="80" cy="80" stroke-dasharray="471.2" stroke-dashoffset="0"/>
+                </svg>
+                <div id="timer-display" class="absolute text-4xl font-bold text-white font-mono">01:30</div>
+            </div>
+
+            <p id="ex-instruction" class="text-sm text-slate-300 mb-8 min-h-[40px] px-2 italic">Deep breaths into back ribs; gentle neck turns.</p>
+
+            <div class="flex gap-4 justify-center items-center">
+                <button onclick="prevStep()" class="p-4 bg-slate-700 rounded-full text-slate-300 active:bg-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                </button>
+                <button id="play-pause" onclick="toggleTimer()" class="px-10 py-4 bg-emerald-600 text-white rounded-full font-bold shadow-lg shadow-emerald-900/50 hover:bg-emerald-500 active:scale-95 transition-all">
+                    START
+                </button>
+                <button onclick="nextStep()" class="p-4 bg-slate-700 rounded-full text-slate-300 active:bg-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-6 text-slate-500 text-xs text-center">
+            <p>UP NEXT: <span id="next-ex" class="font-semibold text-slate-400">Wrist & Ankle Prep</span></p>
+        </div>
+    </main>
+
+    <script>
+        const routine = [
+            { name: "Child's Pose", phase: "Foundation", time: 90, desc: "Focus on neck release & deep back breathing.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Balasana.JPG/640px-Balasana.JPG" },
+            { name: "Wrist & Toe Squat", phase: "Foundation", time: 120, desc: "Stretch wrists and wake up the feet.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Vajrasana_Yoga_Pose.jpg/640px-Vajrasana_Yoga_Pose.jpg" },
+            { name: "Cat-Cow", phase: "Foundation", time: 120, desc: "Inhale to arch, exhale to round.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Bitilasana.JPG/640px-Bitilasana.JPG" },
+            { name: "Downward Dog", phase: "Foundation", time: 90, desc: "Pedal heels. Great for tight hamstrings.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Adho_Mukha_Svanasana.jpg/640px-Adho_Mukha_Svanasana.jpg" },
+            { name: "Sun Salutation A", phase: "Strength", time: 240, desc: "4 Rounds. Focus on shoulder stability.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Surya_Namaskar_A.png/640px-Surya_Namaskar_A.png" },
+            { name: "Locust Pose", phase: "Strength", time: 120, desc: "Lift chest and legs. Turn on your glutes.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Salabhasana_Yoga-Asana_Nina-Mel.jpg/640px-Salabhasana_Yoga-Asana_Nina-Mel.jpg" },
+            { name: "Crescent Lunge", phase: "Strength", time: 180, desc: "Stretch psoas. 1.5 mins per side.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Anjaneyasana.JPG/640px-Anjaneyasana.JPG" },
+            { name: "Plank Push-ups", phase: "Strength", time: 180, desc: "Control the descent. Build upper body power.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Plank_pose_Yoga.jpg/640px-Plank_pose_Yoga.jpg" },
+            { name: "Boat Pose", phase: "Core", time: 120, desc: "Balance on sit-bones. Add side-to-side twists.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Navasana.jpg/640px-Navasana.jpg" },
+            { name: "Yogi Squat (Malasana)", phase: "Core", time: 60, desc: "Heels down if possible. Keep spine vertical.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Malasana_Yoga-Asana_Nina-Mel.jpg/640px-Malasana_Yoga-Asana_Nina-Mel.jpg" },
+            { name: "Tree Pose", phase: "Balance", time: 120, desc: "1 min per side. Focus on a single point.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Vrikshasana.JPG/640px-Vrikshasana.JPG" },
+            { name: "Kapalbhati", phase: "Pranayama", time: 120, desc: "Forceful exhales for mental clarity.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Pranayama_Yoga.jpg/640px-Pranayama_Yoga.jpg" },
+            { name: "Nadi Shodhana", phase: "Pranayama", time: 120, desc: "Alternate nostril breathing.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Nadi_Shodhana.jpg/640px-Nadi_Shodhana.jpg" },
+            { name: "Savasana", phase: "Rest", time: 120, desc: "Total stillness. Let the body recover.", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Shavasana_Yoga-Asana_Nina-Mel.jpg/640px-Shavasana_Yoga-Asana_Nina-Mel.jpg" }
+        ];
+
+        let currentIdx = 0;
+        let timeLeft = routine[0].time;
+        let timer = null;
+        let isRunning = false;
+        const beep = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+
+        function updateUI() {
+            const step = routine[currentIdx];
+            document.getElementById('ex-name').innerText = step.name;
+            document.getElementById('phase-name').innerText = "Phase: " + step.phase;
+            document.getElementById('ex-instruction').innerText = step.desc;
+            document.getElementById('timer-display').innerText = formatTime(timeLeft);
+            document.getElementById('next-ex').innerText = routine[currentIdx + 1]?.name || "Finish";
+            
+            // Update Image
+            document.getElementById('img-container').innerHTML = `<img src="${step.img}" alt="${step.name}" class="h-full w-full object-cover opacity-80">`;
+
+            // Progress circle (471.2 is 2 * PI * 75)
+            const circle = document.getElementById('progress-bar');
+            const pct = timeLeft / step.time;
+            circle.style.strokeDashoffset = 471.2 * (1 - pct);
+        }
+
+        function formatTime(s) {
+            const mins = Math.floor(s / 60);
+            const secs = s % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timer);
+                document.getElementById('play-pause').innerText = "RESUME";
+            } else {
+                timer = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateUI();
+                    } else {
+                        beep.play().catch(e => console.log("Audio play blocked"));
+                        nextStep();
+                    }
+                }, 1000);
+                document.getElementById('play-pause').innerText = "PAUSE";
+            }
+            isRunning = !isRunning;
+        }
+
+        function nextStep() {
+            if (currentIdx < routine.length - 1) {
+                currentIdx++;
+                timeLeft = routine[currentIdx].time;
+                updateUI();
+            } else {
+                alert("Routine Complete! Namaste.");
+                reset();
+            }
+        }
+
+        function prevStep() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                timeLeft = routine[currentIdx].time;
+                updateUI();
+            }
+        }
+
+        function reset() {
+            clearInterval(timer);
+            currentIdx = 0;
+            timeLeft = routine[0].time;
+            isRunning = false;
+            document.getElementById('play-pause').innerText = "START";
+            updateUI();
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
